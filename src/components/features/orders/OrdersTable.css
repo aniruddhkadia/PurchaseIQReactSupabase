@@ -1,0 +1,194 @@
+.orders-table-container {
+    background: var(--color-surface-card);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--color-border-primary);
+    overflow: hidden;
+    position: relative;
+    box-shadow: var(--shadow-md);
+}
+
+.orders-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: var(--font-size-sm);
+}
+
+.orders-table th {
+    background: var(--color-bg-tertiary);
+    padding: var(--space-4);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+    border-bottom: 1px solid var(--color-border-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: var(--font-size-xs);
+}
+
+.orders-table td {
+    padding: var(--space-4);
+    color: var(--color-text-secondary);
+    border-bottom: 1px solid var(--color-border-subtle);
+    transition: background var(--transition-fast);
+}
+
+.order-row:hover td {
+    background: var(--color-surface-hover);
+    color: var(--color-text-primary);
+}
+
+.order-id {
+    font-family: var(--font-mono);
+}
+
+.id-badge {
+    background: var(--color-bg-tertiary);
+    color: var(--color-primary-300);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    font-weight: var(--font-weight-medium);
+}
+
+.customer-name,
+.product-name {
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+    max-width: 150px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.total-price {
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+}
+
+/* Status Badges */
+.status-badge,
+.payment-badge {
+    padding: 2px 10px;
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+}
+
+.status-badge--pending {
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--color-accent-amber);
+}
+
+.status-badge--confirmed {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--color-accent-indigo);
+}
+
+.status-badge--shipped {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--color-accent-emerald);
+}
+
+.status-badge--delivered {
+    background: rgba(6, 182, 212, 0.15);
+    color: var(--color-accent-cyan);
+}
+
+.payment-badge--paid {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--color-accent-emerald);
+}
+
+.payment-badge--unpaid {
+    background: rgba(244, 63, 94, 0.15);
+    color: var(--color-accent-rose);
+}
+
+.payment-badge--pending {
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--color-accent-amber);
+}
+
+/* Actions */
+.actions-group {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.icon-btn {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-subtle);
+    background: transparent;
+    color: var(--color-text-tertiary);
+    cursor: pointer;
+    transition: all var(--transition-base);
+}
+
+.icon-btn:hover {
+    transform: translateY(-2px);
+}
+
+.icon-btn--view:hover {
+    color: var(--color-primary-400);
+    border-color: var(--color-primary-400);
+    background: rgba(124, 92, 231, 0.1);
+}
+
+.icon-btn--edit:hover {
+    color: var(--color-accent-indigo);
+    border-color: var(--color-accent-indigo);
+    background: rgba(99, 102, 241, 0.1);
+}
+
+.icon-btn--delete:hover {
+    color: var(--color-accent-rose);
+    border-color: var(--color-accent-rose);
+    background: rgba(244, 63, 94, 0.1);
+}
+
+/* Utilities */
+.no-data {
+    padding: var(--space-16);
+    text-align: center;
+    color: var(--color-text-muted);
+}
+
+.table-loader-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(12, 10, 26, 0.3);
+    backdrop-filter: blur(2px);
+    z-index: 10;
+    animation: fadeIn var(--transition-fast);
+}
+
+.orders-table-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.skeleton-row {
+    height: 48px;
+    background: var(--color-surface-card);
+    border-radius: var(--radius-md);
+    animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        opacity: 0.5;
+    }
+
+    50% {
+        opacity: 0.8;
+    }
+
+    100% {
+        opacity: 0.5;
+    }
+}

@@ -1,0 +1,21 @@
+.analytics-page {
+    padding-bottom: var(--space-8);
+    animation: fadeIn var(--transition-base);
+}
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-6);
+    margin-top: var(--space-6);
+}
+
+.analytics-section--full {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 1024px) {
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,41 @@
+/* ============================================
+   Dashboard Layout Styles
+   ============================================ */
+
+.dashboard-layout {
+    display: flex;
+    height: 100%;
+    overflow: hidden;
+}
+
+.dashboard-layout__main {
+    flex: 1;
+    margin-left: var(--sidebar-width);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    transition: margin-left var(--transition-slow);
+}
+
+.dashboard-layout--collapsed .dashboard-layout__main {
+    margin-left: var(--sidebar-collapsed-width);
+}
+
+.dashboard-layout__content {
+    flex: 1;
+    padding: var(--space-6) var(--space-8);
+    overflow-y: auto;
+    height: calc(100vh - var(--header-height));
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .dashboard-layout__main {
+        margin-left: var(--sidebar-collapsed-width);
+    }
+
+    .dashboard-layout__content {
+        padding: var(--space-4);
+    }
+}

@@ -1,0 +1,100 @@
+.products-page {
+    padding-bottom: var(--space-8);
+    animation: fadeIn var(--transition-base);
+}
+
+.products-filters {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+    flex-wrap: wrap;
+}
+
+.products-grid {
+    background: var(--color-surface-card);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--color-border-subtle);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+}
+
+.products-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.products-table th {
+    padding: var(--space-4) var(--space-6);
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--color-border-primary);
+}
+
+.products-table td {
+    padding: var(--space-4) var(--space-6);
+    color: var(--color-text-primary);
+    border-bottom: 1px solid var(--color-border-subtle);
+    font-size: var(--font-size-md);
+    transition: background var(--transition-fast);
+}
+
+.products-table tr:hover td {
+    background: var(--color-surface-hover);
+}
+
+.product-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.product-name {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+}
+
+.product-sku {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-tertiary);
+}
+
+.product-category {
+    display: inline-block;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-xs);
+    background: var(--color-bg-tertiary);
+    color: var(--color-primary-300);
+}
+
+.metric-positive {
+    color: var(--color-accent-emerald);
+}
+
+.metric-neutral {
+    color: var(--color-text-secondary);
+}
+
+@media (max-width: 1024px) {
+
+    .products-table th:nth-child(4),
+    .products-table td:nth-child(4) {
+        display: none;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .products-table th:nth-child(3),
+    .products-table td:nth-child(3),
+    .products-table th:nth-child(5),
+    .products-table td:nth-child(5) {
+        display: none;
+    }
+}

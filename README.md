@@ -1,0 +1,94 @@
+# PurchaseIQ — Analytics Dashboard
+
+A high-performance, premium E-commerce Analytics Dashboard designed for rapid business insights. Built with a focus on visual excellence and efficient data handling using React, TypeScript, and Supabase.
+
+## 🚀 Core Features
+
+- **Live Analytics Module**
+  - **Revenue Trends**: Real-time monthly comparisons using Recharts Area Charts.
+  - **Category Breakdown**: Interactive pie charts for product distribution.
+  - **Purchase Funnel**: Visual representation of conversion stages from view to purchase.
+  - **Customer Segments**: Tracking new vs. returning customer growth.
+
+- **Sales & Inventory Management**
+  - **Advanced Sales Table**: Implements server-side windowing (`.range`) for handling large datasets efficiently.
+  - **Smart Product Catalog**: Automatic aggregation of metrics (Total Revenue, Units Sold) from raw order data.
+  - **CRM Insights**: Customer lifetime value (LTV) tracking and geographic distribution analysis.
+  - **Deep Filtering**: Combined search, status, and date-range filtering across all modules.
+
+- **Premium UX & Design**
+  - **Custom Design System**: Adaptive Dark/Light theme support via CSS variables.
+  - **Glassmorphism UI**: Semi-transparent surfaces with backdrop-filters for a modern look.
+  - **Responsive Layout**: Optimized for both high-resolution desktops and mobile views.
+  - **Dynamic Header**: Quick access to user profile and global settings.
+
+## 🛠 Tech Stack
+
+- **Framework**: [React 18+](https://react.dev/)
+- **Build Tool**: [Vite](https://vitejs.dev/)
+- **Language**: [TypeScript](https://www.typescriptlang.org/)
+- **Database**: [Supabase](https://supabase.com/)
+- **Styling**: Vanilla CSS (Custom Variable-based System)
+- **Icons**: [Lucide React](https://lucide.dev/)
+- **Charts**: [Recharts](https://recharts.org/)
+- **Navigation**: [React Router v6](https://reactrouter.com/)
+
+## 📋 Prerequisites
+
+- Node.js 18 or higher
+- npm / yarn / pnpm
+- Supabase Project (URL and Anon Key)
+
+## ⚙️ Installation
+
+1. **Clone the repository**
+
+   ```bash
+   git clone <repository-url>
+   cd PurchaseIQ
+   ```
+
+2. **Install dependencies**
+
+   ```bash
+   npm install
+   ```
+
+3. **Configure Environment Variables**
+   Create a `.env` file in the root directory:
+
+   ```env
+   VITE_SUPABASE_URL=your_supabase_project_url
+   VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+   ```
+
+4. **Start Development Server**
+   ```bash
+   npm run dev
+   ```
+
+## Project Structure
+
+```text
+src/
+├── components/     # Reusable UI & Layout components
+│   ├── charts/     # Data visualizations (Recharts)
+│   ├── layout/     # Header, Sidebar, Wrapper
+│   └── ui/         # Theme toggles, filters, modals
+├── data/           # Mock data and static constants
+├── lib/            # Supabase client & core utilities
+├── pages/          # Primary view components (Analytics, Orders, etc.)
+├── services/       # Functional logic (fetchOrders, product aggregation)
+├── styles/         # Global design system & theme variables
+└── utils/          # Formatting and helper functions
+```
+
+## ⚠️ Key Implementation Notes
+
+- **Server-Side Pagination**: The Sales Orders page uses `orderService.ts` to execute filtered range queries directly on Supabase, ensuring the browser only processes the visible portion of the dataset.
+- **Client-Side Aggregation**: Product and Customer metrics are calculated dynamically from order history to provide real-time business intelligence without redundant database tables.
+- **Theme Persistence**: Visual preferences are stored in local storage and applied via `data-theme` attributes on the root element.
+
+---
+
+© 2026 PurchaseIQ. All rights reserved.

@@ -1,0 +1,193 @@
+.order-detail-modal {
+    max-width: 800px;
+}
+
+.modal-header__left {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.modal-header .id-badge {
+    font-size: var(--font-size-xs);
+    width: fit-content;
+    padding: var(--space-1) var(--space-3);
+    background: rgba(124, 92, 231, 0.1);
+    color: var(--color-primary-300);
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(124, 92, 231, 0.2);
+}
+
+.modal-header__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.icon-btn--danger {
+    color: var(--color-accent-rose) !important;
+}
+
+.icon-btn--danger:hover {
+    background: rgba(244, 63, 94, 0.1) !important;
+}
+
+.order-detail-content {
+    padding: var(--space-2);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    max-height: 75vh;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+}
+
+.order-detail-content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.order-detail-content::-webkit-scrollbar-thumb {
+    background: var(--color-border-primary);
+    border-radius: var(--radius-full);
+}
+
+.status-strip {
+    display: flex;
+    justify-content: space-between;
+    background: var(--color-bg-tertiary);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border-subtle);
+}
+
+.status-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.status-item label {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-tertiary);
+    text-transform: uppercase;
+}
+
+.status-val {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-6);
+}
+
+.detail-card {
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+}
+
+.detail-card__header {
+    padding: var(--space-2);
+    background: var(--color-bg-tertiary);
+    border-bottom: 1px solid var(--color-border-subtle);
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--color-primary-300);
+}
+
+.detail-card__header h3 {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+}
+
+.detail-card__body {
+    padding: var(--space-2);
+}
+
+.primary-info {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+    margin: 0 0 var(--space-2) 0;
+}
+
+.info-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+}
+
+.info-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.info-list-item {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+.grand-total {
+    margin-top: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px dashed var(--color-border-primary);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-md);
+}
+
+.items-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.items-table th {
+    text-align: left;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-tertiary);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-border-primary);
+}
+
+.items-table td {
+    padding: var(--space-3) 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+}
+
+.text-right {
+    text-align: right;
+}
+
+.modal-footer {
+    padding: var(--space-2) var(--space-3);
+    border-top: 1px solid var(--color-border-subtle);
+    display: flex;
+    justify-content: flex-end;
+}
+
+@media (max-width: 600px) {
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .status-strip {
+        flex-direction: column;
+        gap: var(--space-4);
+    }
+}
