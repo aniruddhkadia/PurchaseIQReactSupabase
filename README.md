@@ -67,6 +67,19 @@ A high-performance, premium E-commerce Analytics Dashboard designed for rapid bu
    npm run dev
    ```
 
+## 🔐 Seeded User Credentials (RBAC Testing)
+
+Use these credentials to log in and verify the **Row Level Security (RLS)** policies and UI restrictions implemented for each role.
+
+| Role                   | Email Address          | Password    | Description                                                               |
+| :--------------------- | :--------------------- | :---------- | :------------------------------------------------------------------------ |
+| **Super Admin**        | `superadmin@gmail.com` | `Admin@123` | Full system access to all data and actions.                               |
+| **Purchase Manager**   | `manager@gmail.com`    | `Admin@123` | Managerial access; can approve orders and view all records.               |
+| **Purchase Executive** | `executive@gmail.com`  | `Admin@123` | Can create orders; can only see/edit their own "Draft" orders.            |
+| **Finance**            | `finance@gmail.com`    | `ADmin@123` | Can view all orders; restricted to updating Payment Status only.          |
+| **Warehouse**          | `warehouse@gmail.com`  | `ADmin@123` | Can only see "Approved" orders; restricted to updating Order Status only. |
+| **Viewer**             | `viewer@gmail.com`     | `ADmin@123` | Read-only access to all approved and pending data.                        |
+
 ## Project Structure
 
 ```text
