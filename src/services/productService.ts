@@ -10,7 +10,7 @@ export interface Product {
   orderCount: number;
 }
 
-const TABLE_NAME = "Ecom_antigravit_metrix_dashboard";
+const TABLE_NAME = "Ecom_purchaseiq_metrix_dashboard";
 
 export const fetchProducts = async (): Promise<Product[]> => {
   const { data, error } = await supabase

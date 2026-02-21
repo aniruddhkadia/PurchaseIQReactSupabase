@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { X, Save } from "lucide-react";
 import { Order } from "../../../services/orderService";
+import { useAuth } from "../../../contexts/AuthContext";
 import "./OrderForm.css";
 
 interface OrderFormProps {
@@ -16,6 +17,8 @@ export default function OrderForm({
   onCancel,
   isOpen,
 }: OrderFormProps) {
+  const { role } = useAuth();
+
   const [formData, setFormData] = useState<Partial<Order>>({
     customerName: "",
     productName: "",
@@ -25,7 +28,23 @@ export default function OrderForm({
     totalPrice: 0,
     orderStatus: "Pending",
     paymentStatus: "Pending",
+    approvalStatus: "Draft",
   });
+
+  // Role-based logic helper
+  const isSuperAdmin = role === "super_admin";
+  const isManager = role === "purchase_manager";
+  const isExecutive = role === "purchase_executive";
+  const isFinance = role === "finance";
+  const isWarehouse = role === "warehouse";
+
+  const canEditMainFields =
+    isSuperAdmin ||
+    isManager ||
+    (isExecutive && (!order || order.approvalStatus === "Draft"));
+  const canEditApproval = isSuperAdmin || isManager;
+  const canEditPayment = isSuperAdmin || isFinance;
+  const canEditStatus = isSuperAdmin || isManager || isWarehouse;
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -93,10 +112,11 @@ export default function OrderForm({
 
         <form onSubmit={handleSubmit} className="order-form">
           <div className="form-grid">
-            <div className="form-group full-width">
+            <div className="form-group">
               <label>Customer Name</label>
               <input
                 type="text"
+                disabled={!canEditMainFields}
                 value={formData.customerName}
                 onChange={(e) =>
                   setFormData({ ...formData, customerName: e.target.value })
@@ -109,10 +129,11 @@ export default function OrderForm({
               )}
             </div>
 
-            <div className="form-group full-width">
+            <div className="form-group">
               <label>Product Name</label>
               <input
                 type="text"
+                disabled={!canEditMainFields}
                 value={formData.productName}
                 onChange={(e) =>
                   setFormData({ ...formData, productName: e.target.value })
@@ -129,6 +150,7 @@ export default function OrderForm({
               <label>Order Date</label>
               <input
                 type="date"
+                disabled={!canEditMainFields}
                 value={formData.orderDate}
                 onChange={(e) =>
                   setFormData({ ...formData, orderDate: e.target.value })
@@ -138,8 +160,9 @@ export default function OrderForm({
             </div>
 
             <div className="form-group">
-              <label>Order Status</label>
+              <label>Delivery Status</label>
               <select
+                disabled={!canEditStatus}
                 value={formData.orderStatus}
                 onChange={(e) =>
                   setFormData({
@@ -159,6 +182,7 @@ export default function OrderForm({
               <label>Quantity</label>
               <input
                 type="number"
+                disabled={!canEditMainFields}
                 value={formData.quantity}
                 onChange={(e) =>
                   setFormData({
@@ -174,6 +198,7 @@ export default function OrderForm({
               <label>Unit Price (₹)</label>
               <input
                 type="number"
+                disabled={!canEditMainFields}
                 step="0.01"
                 value={formData.unitPrice}
                 onChange={(e) =>
@@ -189,6 +214,7 @@ export default function OrderForm({
             <div className="form-group">
               <label>Payment Status</label>
               <select
+                disabled={!canEditPayment}
                 value={formData.paymentStatus}
                 onChange={(e) =>
                   setFormData({
@@ -200,6 +226,25 @@ export default function OrderForm({
                 <option value="Unpaid">Unpaid</option>
                 <option value="Pending">Pending</option>
                 <option value="Paid">Paid</option>
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label>Approval Status</label>
+              <select
+                disabled={!canEditApproval}
+                value={formData.approvalStatus}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    approvalStatus: e.target.value as any,
+                  })
+                }
+              >
+                <option value="Draft">Draft</option>
+                <option value="Pending Approval">Pending Approval</option>
+                <option value="Approved">Approved</option>
+                <option value="Rejected">Rejected</option>
               </select>
             </div>
 

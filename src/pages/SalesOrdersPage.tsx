@@ -11,9 +11,20 @@ import {
   deleteOrder,
   Order,
 } from "../services/orderService";
+import { useToast } from "../contexts/ToastContext";
+import { useAuth } from "../contexts/AuthContext";
 import "./SalesOrdersPage.css";
 
 export default function SalesOrdersPage() {
+  const { role } = useAuth();
+  const { showToast } = useToast();
+
+  // Role-based visibility
+  const canCreate =
+    role === "super_admin" ||
+    role === "purchase_manager" ||
+    role === "purchase_executive";
+
   const [orders, setOrders] = useState<Order[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -76,9 +87,10 @@ export default function SalesOrdersPage() {
       await deleteOrder(selectedOrder.id);
       setIsDeleteModalOpen(false);
       setSelectedOrder(null);
+      showToast("Order deleted successfully", "success");
       loadOrders();
     } catch (err) {
-      alert("Failed to delete order. Please try again.");
+      showToast("Failed to delete order", "error");
     }
   };
 
@@ -125,13 +137,15 @@ export default function SalesOrdersPage() {
     try {
       if (selectedOrder) {
         await updateOrder(selectedOrder.id, orderData);
+        showToast("Order updated successfully", "success");
       } else {
         await createOrder(orderData);
+        showToast("Order created successfully", "success");
       }
       setIsFormOpen(false);
       loadOrders();
-    } catch (err) {
-      alert("Failed to save order. Please check your data.");
+    } catch (err: any) {
+      showToast(err.message || "Failed to save order", "error");
     }
   };
 
@@ -147,10 +161,12 @@ export default function SalesOrdersPage() {
             <Download size={18} />
             <span>Export</span>
           </button>
-          <button className="btn btn--primary" onClick={handleCreateNew}>
-            <Plus size={18} />
-            <span>New Order</span>
-          </button>
+          {canCreate && (
+            <button className="btn btn--primary" onClick={handleCreateNew}>
+              <Plus size={18} />
+              <span>New Order</span>
+            </button>
+          )}
         </div>
       </header>
 

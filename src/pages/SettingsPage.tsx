@@ -1,13 +1,66 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { User, Bell, Shield, Palette } from "lucide-react";
+import { useAuth } from "../contexts/AuthContext";
+import { useToast } from "../contexts/ToastContext";
+import { supabase } from "../lib/supabase";
 import "./SettingsPage.css";
 
 export default function SettingsPage() {
+  const { user, profile, fetchProfile } = useAuth();
+  const { showToast } = useToast();
   const location = useLocation();
   const [activeTab, setActiveTab] = useState("profile");
   const [theme, setTheme] = useState("dark");
   const [notifications, setNotifications] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+
+  // Form state
+  const [formData, setFormData] = useState({
+    username: "",
+    phone: "",
+    location: "",
+  });
+
+  useEffect(() => {
+    if (profile) {
+      setFormData({
+        username: profile.username || "",
+        phone: profile.phone || "",
+        location: profile.location || "Mumbai, India",
+      });
+    }
+  }, [profile]);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSaveProfile = async () => {
+    if (!user) return;
+    setIsSaving(true);
+    try {
+      const { error } = await supabase
+        .from("user_profiles")
+        .update({
+          username: formData.username,
+          phone: formData.phone,
+          location: formData.location,
+        })
+        .eq("id", user.id);
+
+      if (error) throw error;
+
+      await fetchProfile(user.id);
+      showToast("Profile updated successfully", "success");
+    } catch (err: any) {
+      console.error("Error updating profile:", err);
+      showToast(err.message || "Failed to update profile", "error");
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   useEffect(() => {
     if (location.state?.activeTab) {
@@ -66,20 +119,53 @@ export default function SettingsPage() {
               <div className="settings-form">
                 <div className="form-group">
                   <label>Full Name</label>
-                  <input type="text" defaultValue="Admin User" />
+                  <input
+                    type="text"
+                    name="username"
+                    value={formData.username}
+                    onChange={handleInputChange}
+                    placeholder="Enter full name"
+                  />
                 </div>
                 <div className="form-group">
                   <label>Email Address</label>
-                  <input type="email" defaultValue="admin@parchasediq.ai" />
+                  <input
+                    type="email"
+                    value={profile?.email || user?.email || ""}
+                    disabled
+                    className="form-input--disabled"
+                  />
                 </div>
                 <div className="form-group">
                   <label>Phone Number</label>
-                  <input type="tel" defaultValue="+91 98765 43210" />
+                  <input
+                    type="tel"
+                    name="phone"
+                    value={formData.phone}
+                    onChange={handleInputChange}
+                    placeholder="Enter phone number"
+                  />
                 </div>
                 <div className="form-group">
                   <label>Location</label>
-                  <input type="text" defaultValue="Mumbai, India" />
+                  <input
+                    type="text"
+                    name="location"
+                    value={formData.location}
+                    onChange={handleInputChange}
+                    placeholder="Enter location"
+                  />
                 </div>
+              </div>
+
+              <div className="settings-actions">
+                <button
+                  className="btn btn--primary"
+                  onClick={handleSaveProfile}
+                  disabled={isSaving}
+                >
+                  {isSaving ? "Saving..." : "Save Changes"}
+                </button>
               </div>
             </div>
           )}

@@ -13,9 +13,11 @@ export interface Order {
   category?: string;
   city?: string;
   state?: string;
+  createdBy?: string;
+  approvalStatus?: "Draft" | "Pending Approval" | "Approved" | "Rejected";
 }
 
-const TABLE_NAME = "Ecom_antigravit_metrix_dashboard";
+const TABLE_NAME = "Ecom_purchaseiq_metrix_dashboard";
 
 // Mapping DB to UI
 const mapOrderFromDB = (row: any): Order => ({
@@ -27,10 +29,12 @@ const mapOrderFromDB = (row: any): Order => ({
   unitPrice: Number(row.Unit_Price_INR) || 0,
   totalPrice: Number(row.Total_Amount_INR) || 0,
   orderStatus: (row.Order_Status as any) || "Pending",
-  paymentStatus: "Paid", // Defaulting to Paid as the table doesn't have this yet
+  paymentStatus: (row.Payment_Status as any) || "Unpaid",
   category: row.Category,
   city: row.City,
   state: row.State,
+  createdBy: row.Created_By,
+  approvalStatus: (row.Approval_Status as any) || "Draft",
 });
 
 // Mapping UI to DB
@@ -44,9 +48,12 @@ const mapOrderToDB = (order: Partial<Order>): any => {
   if (order.unitPrice !== undefined) dbRow.Unit_Price_INR = order.unitPrice;
   if (order.totalPrice !== undefined) dbRow.Total_Amount_INR = order.totalPrice;
   if (order.orderStatus) dbRow.Order_Status = order.orderStatus;
+  if (order.paymentStatus) dbRow.Payment_Status = order.paymentStatus;
   if (order.category) dbRow.Category = order.category;
   if (order.city) dbRow.City = order.city;
   if (order.state) dbRow.State = order.state;
+  if (order.createdBy) dbRow.Created_By = order.createdBy;
+  if (order.approvalStatus) dbRow.Approval_Status = order.approvalStatus;
   return dbRow;
 };
 
@@ -96,10 +103,15 @@ export const fetchOrders = async (
 };
 
 export const createOrder = async (order: Omit<Order, "id">): Promise<Order> => {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
   const dbRow = mapOrderToDB(order);
-  // Generate a temporary ID if needed, though Supabase PK usually handles it
-  // This table has Order_ID as text PK, might need a uuid
   dbRow.Order_ID = crypto.randomUUID();
+
+  if (session?.user) {
+    dbRow.Created_By = session.user.id;
+  }
 
   const { data, error } = await supabase
     .from(TABLE_NAME)

@@ -12,6 +12,11 @@ export default function ProductsPage() {
   const [categoryFilter, setCategoryFilter] = useState("All");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [stats, setStats] = useState({
+    totalProducts: 0,
+    avgPrice: 0,
+    totalRevenue: 0,
+  });
 
   useEffect(() => {
     loadData();
@@ -26,6 +31,20 @@ export default function ProductsPage() {
     try {
       const data = await fetchProducts();
       setProducts(data);
+
+      // Calculate stats
+      const total = data.length;
+      const totalRev = data.reduce((acc, p) => acc + p.totalRevenue, 0);
+      const avgP =
+        data.length > 0
+          ? data.reduce((acc, p) => acc + p.unitPrice, 0) / data.length
+          : 0;
+
+      setStats({
+        totalProducts: total,
+        avgPrice: avgP,
+        totalRevenue: totalRev,
+      });
     } catch (err) {
       console.error("Failed to load products:", err);
     } finally {
@@ -64,7 +83,7 @@ export default function ProductsPage() {
   ];
 
   return (
-    <div className="products-page">
+    <div className="products-page page-container">
       <header className="page-header">
         <div className="page-header__content">
           <h1 className="page-title">Product Inventory</h1>
@@ -73,6 +92,25 @@ export default function ProductsPage() {
           </p>
         </div>
       </header>
+
+      <div className="products-stats-row">
+        <div className="stat-card glass-card glass-card--hover">
+          <div className="stat-card__label">Total SKUs</div>
+          <div className="stat-card__value">{stats.totalProducts}</div>
+        </div>
+        <div className="stat-card glass-card glass-card--hover">
+          <div className="stat-card__label">Avg. Unit Price</div>
+          <div className="stat-card__value">
+            {formatCurrency(stats.avgPrice)}
+          </div>
+        </div>
+        <div className="stat-card glass-card glass-card--hover">
+          <div className="stat-card__label">Active Revenue</div>
+          <div className="stat-card__value">
+            {formatCurrency(stats.totalRevenue)}
+          </div>
+        </div>
+      </div>
 
       <div className="products-filters">
         <div className="search-box">

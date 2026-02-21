@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+import { useAuth } from "../../contexts/AuthContext";
 import {
   LayoutDashboard,
   ShoppingCart,
@@ -9,6 +10,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Zap,
+  Shield,
 } from "lucide-react";
 import "./Sidebar.css";
 
@@ -20,51 +22,63 @@ interface NavItem {
   badge?: number;
 }
 
-const navItems: NavItem[] = [
-  {
-    icon: <LayoutDashboard size={20} />,
-    label: "Dashboard",
-    id: "dashboard",
-    path: "/",
-  },
-  {
-    icon: <ShoppingCart size={20} />,
-    label: "Orders",
-    id: "orders",
-    path: "/orders",
-  },
-  {
-    icon: <Package size={20} />,
-    label: "Products",
-    id: "products",
-    path: "/products",
-  },
-  {
-    icon: <Users size={20} />,
-    label: "Customers",
-    id: "customers",
-    path: "/customers",
-  },
-  {
-    icon: <BarChart3 size={20} />,
-    label: "Analytics",
-    id: "analytics",
-    path: "/analytics",
-  },
-  {
-    icon: <Settings size={20} />,
-    label: "Settings",
-    id: "settings",
-    path: "/settings",
-  },
-];
-
 interface SidebarProps {
   collapsed: boolean;
   onToggle: () => void;
 }
 
 export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
+  const { role } = useAuth();
+
+  const navItems: NavItem[] = [
+    {
+      icon: <LayoutDashboard size={20} />,
+      label: "Dashboard",
+      id: "dashboard",
+      path: "/",
+    },
+    {
+      icon: <ShoppingCart size={20} />,
+      label: "Orders",
+      id: "orders",
+      path: "/orders",
+    },
+    {
+      icon: <Package size={20} />,
+      label: "Products",
+      id: "products",
+      path: "/products",
+    },
+    {
+      icon: <Users size={20} />,
+      label: "Customers",
+      id: "customers",
+      path: "/customers",
+    },
+    {
+      icon: <BarChart3 size={20} />,
+      label: "Analytics",
+      id: "analytics",
+      path: "/analytics",
+    },
+    // Admin only item
+    ...(role === "super_admin"
+      ? [
+          {
+            icon: <Shield size={20} />,
+            label: "Admin Panel",
+            id: "admin",
+            path: "/admin",
+          },
+        ]
+      : []),
+    {
+      icon: <Settings size={20} />,
+      label: "Settings",
+      id: "settings",
+      path: "/settings",
+    },
+  ];
   return (
     <aside className={`sidebar ${collapsed ? "sidebar--collapsed" : ""}`}>
       {/* Logo Section */}

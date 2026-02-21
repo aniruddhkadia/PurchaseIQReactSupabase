@@ -9,7 +9,7 @@ const supabase = createClient(supabaseUrl, supabaseAnonKey);
 async function test(startDate: string, endDate: string) {
   console.log(`Testing query with start: "${startDate}", end: "${endDate}"`);
 
-  let query = supabase.from("Ecom_antigravit_metrix_dashboard").select("*");
+  let query = supabase.from("Ecom_purchaseiq_metrix_dashboard").select("*");
 
   if (startDate && endDate) {
     query = query.gte("Order_Date", startDate).lte("Order_Date", endDate);

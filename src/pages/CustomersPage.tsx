@@ -12,6 +12,11 @@ export default function CustomersPage() {
   const [stateFilter, setStateFilter] = useState("All");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [stats, setStats] = useState({
+    totalCustomers: 0,
+    avgLTV: 0,
+    topRegion: "N/A",
+  });
 
   useEffect(() => {
     loadData();
@@ -26,6 +31,28 @@ export default function CustomersPage() {
     try {
       const data = await fetchCustomers();
       setCustomers(data);
+
+      // Calculate stats
+      const total = data.length;
+      const totalSpend = data.reduce((acc, c) => acc + c.totalSpend, 0);
+      const avg = total > 0 ? totalSpend / total : 0;
+
+      // Find top state
+      const stateCounts: Record<string, number> = {};
+      data.forEach((c) => {
+        if (c.state) {
+          stateCounts[c.state] = (stateCounts[c.state] || 0) + 1;
+        }
+      });
+      const top =
+        Object.entries(stateCounts).sort((a, b) => b[1] - a[1])[0]?.[0] ||
+        "N/A";
+
+      setStats({
+        totalCustomers: total,
+        avgLTV: avg,
+        topRegion: top,
+      });
     } catch (err) {
       console.error("Failed to load customers:", err);
     } finally {
@@ -68,7 +95,7 @@ export default function CustomersPage() {
   ];
 
   return (
-    <div className="customers-page">
+    <div className="customers-page page-container">
       <header className="page-header">
         <div className="page-header__content">
           <h1 className="page-title">Customers</h1>
@@ -77,6 +104,21 @@ export default function CustomersPage() {
           </p>
         </div>
       </header>
+
+      <div className="customers-stats-row">
+        <div className="stat-card glass-card glass-card--hover">
+          <div className="stat-card__label">Total Customers</div>
+          <div className="stat-card__value">{stats.totalCustomers}</div>
+        </div>
+        <div className="stat-card glass-card glass-card--hover">
+          <div className="stat-card__label">Avg. Life Time Value</div>
+          <div className="stat-card__value">{formatCurrency(stats.avgLTV)}</div>
+        </div>
+        <div className="stat-card glass-card glass-card--hover">
+          <div className="stat-card__label">Top Region</div>
+          <div className="stat-card__value">{stats.topRegion}</div>
+        </div>
+      </div>
 
       <div className="customers-filters">
         <div className="search-box">
@@ -126,7 +168,12 @@ export default function CustomersPage() {
                 <tr key={customer.email}>
                   <td>
                     <div className="customer-info">
-                      <span className="customer-name">{customer.name}</span>
+                      <div className="customer-name-row">
+                        <span className="customer-name">{customer.name}</span>
+                        {customer.totalSpend > 5000 && (
+                          <span className="badge badge--vip">VIP</span>
+                        )}
+                      </div>
                       <span className="customer-email">{customer.email}</span>
                     </div>
                   </td>

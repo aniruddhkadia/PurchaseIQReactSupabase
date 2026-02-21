@@ -17,6 +17,12 @@ export interface DashboardMetrics {
   customerSegmentData: { name: string; value: number; color: string }[];
   recentOrders: any[];
   rowCount: number;
+  growthMetrics: {
+    revenueGrowth: number;
+    orderGrowth: number;
+    customerGrowth: number;
+    topGrowingCategory: { name: string; growth: number };
+  };
   error?: string;
 }
 
@@ -24,7 +30,7 @@ export const fetchDashboardData = async (
   startDate?: string,
   endDate?: string,
 ): Promise<DashboardMetrics> => {
-  let query = supabase.from("Ecom_antigravit_metrix_dashboard").select("*");
+  let query = supabase.from("Ecom_purchaseiq_metrix_dashboard").select("*");
 
   if (startDate && endDate) {
     query = query.gte("Order_Date", startDate).lte("Order_Date", endDate);
@@ -50,6 +56,12 @@ export const fetchDashboardData = async (
       customerSegmentData: [],
       recentOrders: [],
       rowCount: 0,
+      growthMetrics: {
+        revenueGrowth: 0,
+        orderGrowth: 0,
+        customerGrowth: 0,
+        topGrowingCategory: { name: "N/A", growth: 0 },
+      },
     };
   }
 
@@ -133,6 +145,85 @@ export const fetchDashboardData = async (
     { name: "Returning", value: repeatCount, color: "#3b82f6" },
   ];
 
+  // 7. Calculate Growth (MoM)
+  const getMonthKey = (dateStr: string) => {
+    if (!dateStr) return "";
+    const date = new Date(dateStr);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+  };
+
+  const monthlyRev: Record<string, number> = {};
+  const monthlyOrders: Record<string, number> = {};
+  const monthlyCust: Record<string, Set<string>> = {};
+
+  data.forEach((row) => {
+    const month = getMonthKey(row.Order_Date);
+    if (month) {
+      monthlyRev[month] =
+        (monthlyRev[month] || 0) + (Number(row.Total_Amount_INR) || 0);
+      monthlyOrders[month] = (monthlyOrders[month] || 0) + 1;
+      if (!monthlyCust[month]) monthlyCust[month] = new Set();
+      monthlyCust[month].add(row.Email);
+    }
+  });
+
+  const months = Object.keys(monthlyRev).sort();
+  let growthMetrics = {
+    revenueGrowth: 0,
+    orderGrowth: 0,
+    customerGrowth: 0,
+    topGrowingCategory: { name: "N/A", growth: 0 },
+  };
+
+  if (months.length >= 2) {
+    const currentMonth = months[months.length - 1];
+    const prevMonth = months[months.length - 2];
+
+    const calcGrowth = (curr: number, prev: number) =>
+      prev !== 0 ? ((curr - prev) / prev) * 100 : 0;
+
+    // Calculate Top Growing Category
+    const monthlyCategoryRev: Record<string, Record<string, number>> = {};
+    data.forEach((row) => {
+      const month = getMonthKey(row.Order_Date);
+      const cat = row.Category || "Other";
+      if (!monthlyCategoryRev[month]) monthlyCategoryRev[month] = {};
+      monthlyCategoryRev[month][cat] =
+        (monthlyCategoryRev[month][cat] || 0) +
+        (Number(row.Total_Amount_INR) || 0);
+    });
+
+    const categoryGrowths: { name: string; growth: number }[] = [];
+    Object.keys(monthlyCategoryRev[currentMonth] || {}).forEach((cat) => {
+      const curr = monthlyCategoryRev[currentMonth][cat];
+      const prev = (monthlyCategoryRev[prevMonth] || {})[cat] || 0;
+      if (prev > 0) {
+        categoryGrowths.push({ name: cat, growth: calcGrowth(curr, prev) });
+      }
+    });
+
+    const topCat = categoryGrowths.sort((a, b) => b.growth - a.growth)[0] || {
+      name: "N/A",
+      growth: 0,
+    };
+
+    growthMetrics = {
+      revenueGrowth: calcGrowth(
+        monthlyRev[currentMonth],
+        monthlyRev[prevMonth],
+      ),
+      orderGrowth: calcGrowth(
+        monthlyOrders[currentMonth],
+        monthlyOrders[prevMonth],
+      ),
+      customerGrowth: calcGrowth(
+        monthlyCust[currentMonth].size,
+        monthlyCust[prevMonth].size,
+      ),
+      topGrowingCategory: topCat,
+    };
+  }
+
   return {
     totalSales,
     totalOrders,
@@ -145,5 +236,6 @@ export const fetchDashboardData = async (
     customerSegmentData,
     recentOrders: data.slice(0, 50),
     rowCount: data.length,
+    growthMetrics,
   };
 };

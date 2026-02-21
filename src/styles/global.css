@@ -38,6 +38,16 @@ body {
     overflow: hidden;
 }
 
+.form-input:-webkit-autofill,
+.form-input:-webkit-autofill:hover,
+.form-input:-webkit-autofill:focus,
+.form-input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px var(--color-bg-secondary) inset !important;
+    -webkit-text-fill-color: var(--color-text-primary) !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+
 /* ---------- Scrollbar ---------- */
 ::-webkit-scrollbar {
     width: 6px;
@@ -199,4 +209,41 @@ table {
         opacity: 1;
         transform: scale(1);
     }
+}
+
+/* ---------- Design System Helpers ---------- */
+.glass-card {
+    background: var(--color-surface-card);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base);
+}
+
+.glass-card--hover:hover {
+    transform: translateY(-4px);
+    border-color: var(--color-border-glow);
+    box-shadow: var(--shadow-lg), var(--shadow-glow-primary);
+}
+
+.text-gradient-primary {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: inline-block;
+}
+
+/* ---------- Page Layout & Animation ---------- */
+.page-container {
+    padding: 24px;
+    animation: scaleIn 0.4s var(--transition-spring) forwards;
+}
+
+.analytics-growth-row,
+.products-stats-row,
+.customers-stats-row {
+    animation: fadeInUp 0.5s ease-out both;
 }

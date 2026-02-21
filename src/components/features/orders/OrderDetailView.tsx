@@ -10,6 +10,7 @@ import {
   Ban,
 } from "lucide-react";
 import { Order } from "../../../services/orderService";
+import { useAuth } from "../../../contexts/AuthContext";
 import "./OrderDetailView.css";
 
 interface OrderDetailViewProps {
@@ -23,7 +24,10 @@ export default function OrderDetailView({
   onClose,
   isOpen,
 }: OrderDetailViewProps) {
+  const { role } = useAuth();
   if (!isOpen || !order) return null;
+
+  const canEdit = role === "super_admin" || role === "purchase_manager";
 
   return (
     <div className="modal-overlay">
@@ -31,7 +35,14 @@ export default function OrderDetailView({
         <header className="modal-header">
           <div className="modal-header__left">
             <h2 className="modal-title">Order Details</h2>
-            <span className="id-badge">#{order.id}</span>
+            <span className="id-badge">#{order.id?.slice(0, 8)}</span>
+            {order.approvalStatus && (
+              <span
+                className={`status-badge status-badge--${order.approvalStatus.toLowerCase().replace(" ", "-")}`}
+              >
+                {order.approvalStatus}
+              </span>
+            )}
           </div>
           <div className="modal-header__actions">
             <button className="icon-btn" title="Print Invoice">
@@ -40,9 +51,14 @@ export default function OrderDetailView({
             <button className="icon-btn" title="Download PDF">
               <Download size={18} />
             </button>
-            <button className="icon-btn icon-btn--danger" title="Cancel Order">
-              <Ban size={18} />
-            </button>
+            {canEdit && (
+              <button
+                className="icon-btn icon-btn--danger"
+                title="Cancel Order"
+              >
+                <Ban size={18} />
+              </button>
+            )}
             <button className="modal-close" onClick={onClose}>
               <X size={20} />
             </button>
