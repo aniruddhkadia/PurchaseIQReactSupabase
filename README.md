@@ -22,6 +22,12 @@ A high-performance, premium E-commerce Analytics Dashboard designed for rapid bu
   - **Responsive Layout**: Optimized for both high-resolution desktops and mobile views.
   - **Dynamic Header**: Quick access to user profile and global settings.
 
+- **Enterprise-Grade Auth & RBAC**
+  - **Role-Based Access Control**: Granular permissions across 6 distinct roles (Super Admin, Manager, Executive, Finance, Warehouse, Viewer).
+  - **Secure Authentication**: Integrated Supabase Auth with custom metadata synchronization.
+  - **Admin Management Suite**: Specialized dashboard for managing user roles, permissions, and profile details.
+  - **Row Level Security (RLS)**: Database-enforced data isolation ensuring users only see what they are permitted to.
+
 ## 🛠 Tech Stack
 
 - **Framework**: [React 18+](https://react.dev/)
@@ -85,15 +91,18 @@ Use these credentials to log in and verify the **Row Level Security (RLS)** poli
 ```text
 src/
 ├── components/     # Reusable UI & Layout components
+│   ├── auth/       # Login and Registration specialized components
 │   ├── charts/     # Data visualizations (Recharts)
 │   ├── layout/     # Header, Sidebar, Wrapper
 │   └── ui/         # Theme toggles, filters, modals
+├── contexts/       # React Context providers (AuthContext)
 ├── data/           # Mock data and static constants
 ├── lib/            # Supabase client & core utilities
-├── pages/          # Primary view components (Analytics, Orders, etc.)
-├── services/       # Functional logic (fetchOrders, product aggregation)
-├── styles/         # Global design system & theme variables
+├── pages/          # Primary view components (Analytics, Admin, Orders, etc.)
+├── services/       # Functional logic (fetchOrders, user management)
+├── styles/         # Global design system & Auth-specific styling
 └── utils/          # Formatting and helper functions
+supabase/           # Database migrations and trigger definitions
 ```
 
 ## ⚠️ Key Implementation Notes
@@ -101,6 +110,8 @@ src/
 - **Server-Side Pagination**: The Sales Orders page uses `orderService.ts` to execute filtered range queries directly on Supabase, ensuring the browser only processes the visible portion of the dataset.
 - **Client-Side Aggregation**: Product and Customer metrics are calculated dynamically from order history to provide real-time business intelligence without redundant database tables.
 - **Theme Persistence**: Visual preferences are stored in local storage and applied via `data-theme` attributes on the root element.
+- **Database-Level Profile Integrity**: Uses a Postgres `SECURITY DEFINER` trigger to automatically create `user_profiles` records upon account signup, ensuring data consistency even if frontend operations fail.
+- **RLS Policy Architecture**: Implements complex policies that check user roles (e.g., `role = 'admin'`) to grant CRUD permissions dynamically across the platform.
 
 ---
 
