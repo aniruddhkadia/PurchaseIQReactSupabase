@@ -17,7 +17,7 @@ export interface Order {
   approvalStatus?: "Draft" | "Pending Approval" | "Approved" | "Rejected";
 }
 
-const TABLE_NAME = "Ecom_purchaseiq_metrix_dashboard";
+const TABLE_NAME = "purchaseiq_sales_data";
 
 // Mapping DB to UI
 const mapOrderFromDB = (row: any): Order => ({

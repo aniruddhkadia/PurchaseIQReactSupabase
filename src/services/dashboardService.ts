@@ -30,7 +30,7 @@ export const fetchDashboardData = async (
   startDate?: string,
   endDate?: string,
 ): Promise<DashboardMetrics> => {
-  let query = supabase.from("Ecom_purchaseiq_metrix_dashboard").select("*");
+  let query = supabase.from("purchaseiq_sales_data").select("*");
 
   if (startDate && endDate) {
     query = query.gte("Order_Date", startDate).lte("Order_Date", endDate);

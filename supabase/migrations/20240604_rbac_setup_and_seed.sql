@@ -1,14 +1,14 @@
 -- migration: 20240604_rbac_setup_and_seed.sql
 
--- 1. Upgrade Schema for Ecom_purchaseiq_metrix_dashboard
-ALTER TABLE public."Ecom_purchaseiq_metrix_dashboard" 
+-- 1. Upgrade Schema for purchaseiq_sales_data
+ALTER TABLE public."purchaseiq_sales_data" 
 ADD COLUMN IF NOT EXISTS "Created_By" uuid REFERENCES auth.users(id),
 ADD COLUMN IF NOT EXISTS "Approval_Status" text DEFAULT 'Draft',
 ADD COLUMN IF NOT EXISTS "Payment_Status" text DEFAULT 'Unpaid';
 
 -- Add indexes for performance
-CREATE INDEX IF NOT EXISTS idx_orders_created_by ON public."Ecom_purchaseiq_metrix_dashboard"("Created_By");
-CREATE INDEX IF NOT EXISTS idx_orders_approval_status ON public."Ecom_purchaseiq_metrix_dashboard"("Approval_Status");
+CREATE INDEX IF NOT EXISTS idx_purchaseiq_orders_created_by ON public."purchaseiq_sales_data"("Created_By");
+CREATE INDEX IF NOT EXISTS idx_purchaseiq_orders_approval_status ON public."purchaseiq_sales_data"("Approval_Status");
 
 -- 2. Seed Users
 -- Password 'ADmin@123' hashed with standard Supabase bcrypt
@@ -69,13 +69,13 @@ BEGIN
 END $$;
 
 -- 3. Reset RLS Policies for Orders Table
-ALTER TABLE public."Ecom_purchaseiq_metrix_dashboard" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."purchaseiq_sales_data" ENABLE ROW LEVEL SECURITY;
 
-DROP POLICY IF EXISTS "Enable all access" ON public."Ecom_purchaseiq_metrix_dashboard";
-DROP POLICY IF EXISTS "Orders are viewable by owner and admins" ON public."Ecom_purchaseiq_metrix_dashboard";
+DROP POLICY IF EXISTS "Enable all access" ON public."purchaseiq_sales_data";
+DROP POLICY IF EXISTS "Orders are viewable by owner and admins" ON public."purchaseiq_sales_data";
 
 -- SELECT Policies
-CREATE POLICY "View Access" ON public."Ecom_purchaseiq_metrix_dashboard"
+CREATE POLICY "View Access" ON public."purchaseiq_sales_data"
 FOR SELECT USING (
     public.is_admin() OR 
     (SELECT role FROM public.user_profiles WHERE id = auth.uid()) IN ('super_admin', 'purchase_manager', 'finance', 'viewer') OR
@@ -84,13 +84,13 @@ FOR SELECT USING (
 );
 
 -- INSERT Policies
-CREATE POLICY "Create Access" ON public."Ecom_purchaseiq_metrix_dashboard"
+CREATE POLICY "Create Access" ON public."purchaseiq_sales_data"
 FOR INSERT WITH CHECK (
     (SELECT role FROM public.user_profiles WHERE id = auth.uid()) IN ('super_admin', 'purchase_manager', 'purchase_executive')
 );
 
 -- UPDATE Policies
-CREATE POLICY "Edit Access" ON public."Ecom_purchaseiq_metrix_dashboard"
+CREATE POLICY "Edit Access" ON public."purchaseiq_sales_data"
 FOR UPDATE USING (
     public.is_admin() OR
     (SELECT role FROM public.user_profiles WHERE id = auth.uid()) = 'super_admin' OR
@@ -106,7 +106,7 @@ WITH CHECK (
 );
 
 -- DELETE Policies
-CREATE POLICY "Delete Access" ON public."Ecom_purchaseiq_metrix_dashboard"
+CREATE POLICY "Delete Access" ON public."purchaseiq_sales_data"
 FOR DELETE USING (
     (SELECT role FROM public.user_profiles WHERE id = auth.uid()) IN ('super_admin')
 );

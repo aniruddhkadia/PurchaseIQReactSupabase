@@ -11,7 +11,7 @@ export interface Customer {
   lastOrderDate: string;
 }
 
-const TABLE_NAME = "Ecom_purchaseiq_metrix_dashboard";
+const TABLE_NAME = "purchaseiq_sales_data";
 
 export const fetchCustomers = async (): Promise<Customer[]> => {
   const { data, error } = await supabase

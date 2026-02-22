@@ -92,19 +92,11 @@ export default function Header() {
               <span className="header__avatar-initials">{initials}</span>
             </div>
           </div>
-
           {isDropdownOpen && (
             <div className="header__dropdown">
               <div className="header__dropdown-user">
                 <div className="header__dropdown-name-row">
                   <span className="header__dropdown-name">{displayName}</span>
-                  {profile?.role && (
-                    <span
-                      className={`header__role-badge header__role-badge--${profile.role}`}
-                    >
-                      {profile.role.replace("_", " ")}
-                    </span>
-                  )}
                 </div>
                 <span className="header__dropdown-email">{userEmail}</span>
               </div>
